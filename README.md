@@ -32,12 +32,6 @@ Upload a startup pitch deck PDF. The system:
 
 ## Live Demo
 
-🔗 **[Live demo coming soon]**
-
-*(Will be deployed on Streamlit Cloud — link to be added here)*
+🔗 https://ai-due-diligence-copilot-gaxmmxg5zxzxjxj7tb2vuc.streamlit.app/
 
 ---
-
-## Sample Output
-
-**Tested on the Uber 2010 pitch deck:**
