@@ -131,6 +131,34 @@ def combine_chunks(parsed_doc: ParsedDocument) -> str:
     return " ".join(parts)
 
 
+def _allow_claim_aliases_in_tool_schema(schema: dict) -> dict:
+    """Allow common LLM naming variants, then normalize them before validation."""
+    definitions = schema.get("$defs", {})
+    for field_name in ("key_claims", "risks_mentioned"):
+        items = schema.get("properties", {}).get(field_name, {}).get("items", {})
+        ref = items.get("$ref", "")
+        definition_name = ref.rsplit("/", 1)[-1] if ref.startswith("#/$defs/") else None
+        item_schema = definitions.get(definition_name, items) if definition_name else items
+        properties = item_schema.get("properties", {})
+        properties.setdefault("claim", {
+            "type": "string",
+            "description": "Alias for text; the application normalizes this to text.",
+        })
+        item_schema["required"] = [
+            name for name in item_schema.get("required", []) if name != "text"
+        ]
+    return schema
+
+
+def _normalize_cited_claim_fields(raw_result: dict) -> dict:
+    """Map the model's `claim` key to the application's canonical `text` key."""
+    for field_name in ("key_claims", "risks_mentioned"):
+        for claim in raw_result.get(field_name, []):
+            if isinstance(claim, dict) and "text" not in claim and "claim" in claim:
+                claim["text"] = claim.pop("claim")
+    return raw_result
+
+
 def extract_fields(parsed_doc: ParsedDocument) -> ExtractedFields:
     """
     Extract structured business fields from a parsed pitch deck.
@@ -158,7 +186,9 @@ def extract_fields(parsed_doc: ParsedDocument) -> ExtractedFields:
     document_text = combine_chunks(parsed_doc)
     system_prompt = get_extraction_system_prompt(parsed_doc.is_ocr)
     user_prompt = get_extraction_user_prompt(document_text)
-    tool_schema = ExtractedFields.model_json_schema()
+    tool_schema = _allow_claim_aliases_in_tool_schema(
+        ExtractedFields.model_json_schema()
+    )
 
     logger.info("Calling LLM for structured field extraction...")
 
@@ -168,6 +198,7 @@ def extract_fields(parsed_doc: ParsedDocument) -> ExtractedFields:
         tool_schema=tool_schema,
         tool_name="extract_pitch_deck_fields"
     )
+    raw_result = _normalize_cited_claim_fields(raw_result)
 
     try:
         extracted = ExtractedFields(**raw_result)

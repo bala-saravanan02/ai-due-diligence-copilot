@@ -21,6 +21,7 @@ EXTRACTION RULES:
 - If a field is absent, return empty list or "Not specified" — never guess.
 - Preserve all numbers exactly as written including units and currency.
 - The document has [Page N] markers — use page_number for key_claims and risks_mentioned.
+- For every key_claims and risks_mentioned item, put the claim or risk text in the field named exactly "text". Do not use "claim" as the field name.
 
 SECTION-SPECIFIC INSTRUCTIONS:
 
