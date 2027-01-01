@@ -1,8 +1,6 @@
 from typing import Optional, TypedDict
 from typing_extensions import TypedDict
 from core.field_extractor import ExtractedFields
-import logging
-
 
 
 

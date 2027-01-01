@@ -15,7 +15,7 @@ if not tesseract_cmd:
 
 pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
-#Fourth Validation:  OCR fallback via pymupdf + pytesseract
+# OCR fallback via pymupdf + pytesseract
 def extract_text_ocr(file_path: str) -> list[tuple[int, str]]:
 
     pages_text = []
