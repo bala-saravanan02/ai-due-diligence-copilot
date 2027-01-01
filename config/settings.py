@@ -1,3 +1,5 @@
+import os
+
 MAX_FILE_SIZE_MB = 10
 PDF_MAGIC_BYTES = b"%PDF"
 MIN_TEXT_THRESHOLD = 200
@@ -9,9 +11,9 @@ CHARS_PER_TOKEN = 4
 
 LLM_PROVIDER = "groq"
 
-GROQ_MODEL = "llama-3.3-70b-versatile"
-GROQ_MODEL_HEAVY = "llama-3.3-70b-versatile"
-GROQ_MODEL_LIGHT = "llama-3.1-8b-instant"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_MODEL_HEAVY = os.getenv("GROQ_MODEL_HEAVY", GROQ_MODEL)
+GROQ_MODEL_LIGHT = os.getenv("GROQ_MODEL_LIGHT", "openai/gpt-oss-20b")
 GROQ_MAX_TOKENS = 4096
 GROQ_TEMPERATURE = 0.2
 

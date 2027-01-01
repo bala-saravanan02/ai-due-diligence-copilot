@@ -41,7 +41,7 @@ def call_llm_with_tools(system_prompt: str,
     for attempt in range(1,LLM_MAX_RETRIES+1):
         try:
             logger.info(f"LLM call attempt {attempt / LLM_MAX_RETRIES} - tool: {tool_name}")
-            response = client.chat.completions.create(model=GROQ_MODEL,temperature=GROQ_TEMPERATURE,max_tokens=GROQ_MAX_TOKENS,
+            response = client.chat.completions.create(model=model_override or GROQ_MODEL,temperature=GROQ_TEMPERATURE,max_tokens=GROQ_MAX_TOKENS,
                                                       messages=[{"role": "system", "content": system_prompt},
                                                                 {"role": "user", "content": user_prompt}],
                                                                 tools=tools,tool_choice = {"type": "function","function": {"name": tool_name}}

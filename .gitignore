@@ -27,5 +27,6 @@ htmlcov/
 .idea/
 .env
 .env.*
+!.env.example
 *.env
 tests/
